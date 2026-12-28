@@ -5,17 +5,13 @@
   "entry": {
     "type": "xtream",
     "title": "Lista",
-    "serverUrl": "http://governosptx.org:80",
-    "username": "3llohwk4g9",
-    "password": "kwf099q30o"
+    "serverUrl": "as56.pandoraplay10.top",
+    "username": "10937732",
+    "password": "42988065"
   },
   "hiddenCategories": {
-    "live": [
-      "Z - CANAIS: ADULTOS ⛔"
-    ],
-    "vod": [
-      "FILMES / ADULTOS ⛔"
-    ],
+    "live": [],
+    "vod": [],
     "series": []
   },
   "_instrucoes": "Para trocar de lista no futuro, basta alterar os campos acima (serverUrl, username, password ou URL de lista M3U) e alterar a version se quiser forçar atualização imediata para todos os visitantes."
