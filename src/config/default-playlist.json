@@ -10,7 +10,9 @@
     "password": "42988065"
   },
   "hiddenCategories": {
-    "live": [],
+    "live": [
+      "Canais | Adultos +18"
+    ],
     "vod": [],
     "series": []
   },
