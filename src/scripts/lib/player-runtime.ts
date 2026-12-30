@@ -1281,7 +1281,6 @@ function attachHlsToVideo(
     maxBufferSize: isMobileDevice ? 25 * 1024 * 1024 : 50 * 1024 * 1024,
     backBufferLength: isMobileDevice ? 8 : 15,
     lowLatencyMode: false,
-    progressive: true,
     nudgeOffset: 0.1,
     nudgeMaxRetry: 5,
     fragLoadingTimeOut: 20000,
@@ -1700,12 +1699,13 @@ async function attachMpegts(
       fixAudioTimestampGap: true,
     }
     if (isMobileDevice) {
-      config.enableStashBuffer = false
+      config.enableStashBuffer = true
       config.stashInitialSize = 128 * 1024
-      config.lazyLoad = false
-      config.liveBufferLatencyChasing = true
-      config.liveBufferLatencyMaxLatency = 2.5
-      config.liveBufferLatencyMinRemain = 0.5
+      if (isLive) {
+        config.liveBufferLatencyChasing = true
+        config.liveBufferLatencyMaxLatency = 4
+        config.liveBufferLatencyMinRemain = 1.5
+      }
     }
     if (useTauriLoader) config.customLoader = createTauriStreamLoaderClass(mpegts)
     if (authorization) config.headers = { Authorization: authorization }
@@ -1843,8 +1843,8 @@ async function mountVideoJs(
         overrideNative: !isMacOS,
         limitRenditionByPlayerDimensions: true,
         smoothQualityChange: true,
-        maxBufferLength: isMobileDevice ? 8 : 15,
-        maxMaxBufferLength: isMobileDevice ? 15 : 30,
+        goalBufferLength: isMobileDevice ? 10 : 20,
+        maxGoalBufferLength: isMobileDevice ? 20 : 40,
       },
     },
   }) as any
@@ -1951,8 +1951,9 @@ async function mountVideoJs(
     destroyMpegts()
     destroyShaka()
     // Credentialed URLs need hls.js too: VHS hands them to fetch/XHR, which
-    // Chromium blocks for embedded credentials.
-    if (isTauri || splitUrlAuth(src).authorization) {
+    // Chromium blocks for embedded credentials. Android browsers also play
+    // proxied IPTV HLS streams more reliably through hls.js than VHS.
+    if (isTauri || isAndroid || splitUrlAuth(src).authorization) {
       void loadHlsViaHlsJs(src)
       return
     }
@@ -3154,7 +3155,7 @@ export async function mountPlayer(
   backend: PlayerBackend = getPlayerBackend(),
   options: MountOptions = {},
 ): Promise<Mounted> {
-  if (backend === "artplayer" && isAndroid) backend = "videojs"
+  if (backend === "artplayer" && isAndroid && isTauri) backend = "videojs"
   if (backend === "mpv" || backend === "vlc") {
     if (!externalPlayersAvailable) {
       log.warn(`[xt:player] external backend "${backend}" requested but not available; falling back to artplayer`)

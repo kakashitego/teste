@@ -1,14 +1,20 @@
 import { log } from "@/scripts/lib/log.js"
 
+const isTauri =
+  typeof window !== "undefined" &&
+  (!!window.__TAURI_INTERNALS__ || !!window.__TAURI__)
+
 const isAndroid =
   typeof navigator !== "undefined" &&
   /Android/i.test(navigator.userAgent || "")
+
+const androidFsActive = isTauri && isAndroid
 
 const PUBLIC_SUBDIR = "Extreme InfiniTV"
 
 let modPromise = null
 async function mod() {
-  if (!isAndroid) return null
+  if (!androidFsActive) return null
   if (!modPromise) {
     modPromise = import("tauri-plugin-android-fs-api").catch((e) => {
       log.error(
@@ -78,7 +84,7 @@ export function prettifyAndroidUri(stored) {
 }
 
 export function isAndroidFsActive() {
-  return isAndroid
+  return androidFsActive
 }
 
 function mimeForExt(ext) {

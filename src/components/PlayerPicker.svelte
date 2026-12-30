@@ -28,11 +28,12 @@
   const DETECT_CACHE_PREFIX = "xt_player_detected_"
   const DETECT_STATUS_PREFIX = "xt_player_detect_status_"
 
-  const isAndroidEnv = typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent || "")
-  const isDesktopTauriEnv =
+  const isTauriEnv =
     typeof window !== "undefined" &&
-    !!(window.__TAURI_INTERNALS__ || window.__TAURI__) &&
-    !isAndroidEnv
+    !!(window.__TAURI_INTERNALS__ || window.__TAURI__)
+  const isAndroidEnv = typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent || "")
+  const isAndroidTauriEnv = isTauriEnv && isAndroidEnv
+  const isDesktopTauriEnv = isTauriEnv && !isAndroidEnv
 
   let backend = $state(getPlayerBackend())
   let pathMpv = $state(getPlayerPath("mpv"))
@@ -286,7 +287,7 @@
       />
       <span class="flex flex-col gap-0.5 min-w-0 flex-1">
         <span id="playback-artplayer-title" class="player-row__title">{artplayerLabel}</span>
-        <span id="playback-artplayer-helper" class="text-xs text-fg-3">{isAndroidEnv ? artplayerAndroidHelper : artplayerHelper}</span>
+        <span id="playback-artplayer-helper" class="text-xs text-fg-3">{isAndroidTauriEnv ? artplayerAndroidHelper : artplayerHelper}</span>
       </span>
       {#if backend === "artplayer"}
         <span class="active-pill" aria-hidden="true">{activeLabel}</span>
